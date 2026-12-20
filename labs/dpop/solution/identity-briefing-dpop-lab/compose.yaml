@@ -1,0 +1,24 @@
+name: identity-briefing-dpop
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: ["start-dev", "--import-realm", "--db=dev-mem", "--hostname=http://keycloak:8080"]
+    volumes:
+      - ./keycloak/dpop-lab-realm.json:/opt/keycloak/data/import/dpop-lab-realm.json:ro
+    networks: [lab]
+  api:
+    build: ./api
+    environment:
+      ISSUER_URL: http://keycloak:8080/realms/dpop-lab
+    depends_on: [keycloak]
+    networks: [lab]
+  demo:
+    build: ./client
+    environment:
+      ISSUER_URL: http://keycloak:8080/realms/dpop-lab
+      API_URL: http://api:8080
+    depends_on: [api, keycloak]
+    networks: [lab]
+networks:
+  lab:
+    internal: true
